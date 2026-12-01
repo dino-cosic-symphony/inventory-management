@@ -47,10 +47,10 @@
         <div class="chart-container">
           <div class="bar-chart">
             <div class="y-axis">
-              <span>{{ currencySymbol }}{{ maxRevenueValue }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.75) }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.5) }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.25) }}K</span>
+              <span>{{ currencySymbol }}{{ formatAxisK(maxRevenueValue) }}</span>
+              <span>{{ currencySymbol }}{{ formatAxisK(maxRevenueValue * 0.75) }}</span>
+              <span>{{ currencySymbol }}{{ formatAxisK(maxRevenueValue * 0.5) }}</span>
+              <span>{{ currencySymbol }}{{ formatAxisK(maxRevenueValue * 0.25) }}</span>
               <span>{{ currencySymbol }}0</span>
             </div>
             <div class="chart-area">
@@ -379,6 +379,13 @@ export default {
       return formatCurrencyUtil(value, currentCurrency.value)
     }
 
+    // Axis ticks are computed in thousands (maxRevenueValue is in K). Switch to
+    // millions once a tick reaches 1000K so labels read "$5.2M" instead of "$5234K".
+    const formatAxisK = (valueInK) => {
+      if (valueInK >= 1000) return `${(valueInK / 1000).toFixed(1)}M`
+      return `${Math.round(valueInK)}K`
+    }
+
     const currencySymbol = computed(() => {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
     })
@@ -475,6 +482,7 @@ export default {
       maxRevenueValue,
       formatCurrency,
       currencySymbol,
+      formatAxisK,
       getBarHeight,
       getRevenueBarHeight,
       formatDate,
