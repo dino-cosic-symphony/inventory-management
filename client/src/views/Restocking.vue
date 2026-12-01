@@ -23,7 +23,7 @@ let requestSeq = 0 // used to discard out-of-order responses
 const fmt = (v) => formatCurrency(v, currentCurrency.value)
 const fmt2 = (v) => formatCurrencyWithDecimals(v, currentCurrency.value, 2)
 
-const selectedLines = computed(() => lines.value.filter(l => included.value[l.sku]))
+const selectedLines = computed(() => lines.value.filter((l) => included.value[l.sku]))
 // Selected total / remaining are derived locally so unchecking never reallocates the budget
 const selectedTotal = computed(() => selectedLines.value.reduce((s, l) => s + l.line_total, 0))
 const remaining = computed(() => budget.value - selectedTotal.value)
@@ -31,8 +31,11 @@ const remaining = computed(() => budget.value - selectedTotal.value)
 const formatDate = (d) => {
   const date = new Date(d)
   if (isNaN(date.getTime())) return d
-  return date.toLocaleDateString(currentLocale.value === 'ja' ? 'ja-JP' : 'en-US',
-    { year: 'numeric', month: 'short', day: 'numeric' })
+  return date.toLocaleDateString(currentLocale.value === 'ja' ? 'ja-JP' : 'en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  })
 }
 
 const loadRecommendations = async () => {
@@ -41,7 +44,7 @@ const loadRecommendations = async () => {
     const res = await api.getRestockRecommendations(budget.value)
     if (seq !== requestSeq) return // stale response
     lines.value = res.lines
-    included.value = Object.fromEntries(res.lines.map(l => [l.sku, true]))
+    included.value = Object.fromEntries(res.lines.map((l) => [l.sku, true]))
     error.value = null
   } catch (err) {
     if (seq !== requestSeq) return
@@ -63,7 +66,10 @@ const placeOrder = async () => {
   try {
     placedOrder.value = await api.createRestockOrder({
       budget: budget.value,
-      items: selectedLines.value.map(l => ({ sku: l.sku, quantity: l.quantity }))
+      items: selectedLines.value.map((l) => ({
+        sku: l.sku,
+        quantity: l.quantity
+      }))
     })
     await loadRecommendations()
   } catch (err) {
@@ -116,7 +122,9 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
           :aria-label="t('restocking.budgetHelp')"
           @input="onBudgetInput"
         />
-        <div class="slider-scale"><span>{{ fmt(0) }}</span><span>{{ fmt(maxBudget) }}</span></div>
+        <div class="slider-scale">
+          <span>{{ fmt(0) }}</span><span>{{ fmt(maxBudget) }}</span>
+        </div>
       </div>
 
       <div class="stats-grid">
@@ -141,13 +149,22 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('restocking.recommendations') }}</h3>
-          <button class="place-order-btn" :disabled="submitting || selectedLines.length === 0" @click="placeOrder">
+          <button
+            class="place-order-btn"
+            :disabled="submitting || selectedLines.length === 0"
+            @click="placeOrder"
+          >
             {{ submitting ? t('restocking.placing') : t('restocking.placeOrder') }}
           </button>
         </div>
 
         <div v-if="placedOrder" class="order-success" role="status">
-          {{ t('restocking.orderPlaced', { orderNumber: placedOrder.order_number, date: formatDate(placedOrder.expected_delivery) }) }}
+          {{
+            t('restocking.orderPlaced', {
+              orderNumber: placedOrder.order_number,
+              date: formatDate(placedOrder.expected_delivery)
+            })
+          }}
           <router-link to="/orders">{{ t('restocking.viewOrders') }}</router-link>
         </div>
         <div v-if="orderError" class="error" role="alert">{{ orderError }}</div>
@@ -171,14 +188,28 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
                 <td colspan="8">{{ t('restocking.noItems') }}</td>
               </tr>
               <tr v-for="line in lines" :key="line.sku">
-                <td><input v-model="included[line.sku]" type="checkbox" :aria-label="t('restocking.include')" /></td>
-                <td><strong>{{ line.sku }}</strong></td>
+                <td>
+                  <input
+                    v-model="included[line.sku]"
+                    type="checkbox"
+                    :aria-label="t('restocking.include')"
+                  />
+                </td>
+                <td>
+                  <strong>{{ line.sku }}</strong>
+                </td>
                 <td>{{ translateProductName(line.name) }}</td>
-                <td><span :class="['badge', line.trend]">{{ line.trend }}</span></td>
+                <td>
+                  <span :class="['badge', line.trend]">{{ line.trend }}</span>
+                </td>
                 <td>{{ line.quantity }}</td>
                 <td>{{ fmt2(line.unit_cost) }}</td>
-                <td><strong>{{ fmt(line.line_total) }}</strong></td>
-                <td>{{ t('restocking.days', { count: line.lead_time_days }) }}</td>
+                <td>
+                  <strong>{{ fmt(line.line_total) }}</strong>
+                </td>
+                <td>
+                  {{ t('restocking.days', { count: line.lead_time_days }) }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -191,7 +222,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
 <style scoped>
 .budget-readout {
   font-size: 1.25rem;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .budget-slider {
@@ -204,11 +235,11 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
   display: flex;
   justify-content: space-between;
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .place-order-btn {
-  background: #0f172a;
+  background: var(--color-text);
   color: white;
   border: none;
   border-radius: 6px;
@@ -218,17 +249,17 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--color-text);
 }
 
 .place-order-btn:disabled {
-  background: #cbd5e1;
+  background: var(--color-border-strong);
   cursor: not-allowed;
 }
 
 .order-success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--bg-success);
+  color: var(--fg-success);
   border-radius: 6px;
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
@@ -236,7 +267,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer))
 
 .order-success a {
   margin-left: 0.75rem;
-  color: #065f46;
+  color: var(--fg-success);
   font-weight: 600;
 }
 </style>

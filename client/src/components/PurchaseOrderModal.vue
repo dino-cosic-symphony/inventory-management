@@ -4,10 +4,17 @@
       <div v-if="isOpen && backlogItem" class="modal-overlay" @click="close">
         <div class="modal-container" @click.stop>
           <div class="modal-header">
-            <h3 class="modal-title">{{ mode === 'view' ? 'Purchase Order' : 'Create Purchase Order' }}</h3>
+            <h3 class="modal-title">
+              {{ mode === 'view' ? 'Purchase Order' : 'Create Purchase Order' }}
+            </h3>
             <button class="close-button" @click="close" aria-label="Close">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path
+                  d="M15 5L5 15M5 5L15 15"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
               </svg>
             </button>
           </div>
@@ -35,7 +42,13 @@
                 </label>
                 <label class="field">
                   <span class="field-label">Unit cost (USD)</span>
-                  <input v-model.number="form.unit_cost" type="number" min="0" step="0.01" required />
+                  <input
+                    v-model.number="form.unit_cost"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                  />
                 </label>
               </div>
 
@@ -80,19 +93,27 @@
                 </div>
                 <div class="info-item">
                   <div class="info-label">Total</div>
-                  <div class="info-value">{{ money(po.quantity * po.unit_cost) }}</div>
+                  <div class="info-value">
+                    {{ money(po.quantity * po.unit_cost) }}
+                  </div>
                 </div>
                 <div class="info-item">
                   <div class="info-label">Expected delivery</div>
-                  <div class="info-value">{{ formatDate(po.expected_delivery_date) }}</div>
+                  <div class="info-value">
+                    {{ formatDate(po.expected_delivery_date) }}
+                  </div>
                 </div>
                 <div class="info-item">
                   <div class="info-label">Status</div>
-                  <div class="info-value"><span class="badge">{{ po.status }}</span></div>
+                  <div class="info-value">
+                    <span class="badge">{{ po.status }}</span>
+                  </div>
                 </div>
                 <div class="info-item">
                   <div class="info-label">Created</div>
-                  <div class="info-value">{{ formatDate(po.created_date) }}</div>
+                  <div class="info-value">
+                    {{ formatDate(po.created_date) }}
+                  </div>
                 </div>
                 <div class="info-item full">
                   <div class="info-label">Notes</div>
@@ -163,7 +184,11 @@ const formatDate = (value) => {
   // western timezones; append a local time so they render as the same calendar day.
   const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value)
   if (isNaN(date.getTime())) return 'N/A'
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
 }
 
 const resetForm = () => {
@@ -249,7 +274,7 @@ const close = () => emit('close')
 }
 
 .modal-container {
-  background: white;
+  background: var(--color-surface);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
   max-width: 560px;
@@ -265,20 +290,20 @@ const close = () => emit('close')
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .modal-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
   letter-spacing: -0.025em;
 }
 
 .close-button {
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--color-text-muted);
   cursor: pointer;
   padding: 0.5rem;
   display: flex;
@@ -289,8 +314,8 @@ const close = () => emit('close')
 }
 
 .close-button:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
 .modal-body {
@@ -302,19 +327,19 @@ const close = () => emit('close')
 .item-summary {
   padding-bottom: 1rem;
   margin-bottom: 1.25rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .item-name {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .item-meta {
   margin-top: 0.25rem;
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .po-form {
@@ -341,25 +366,25 @@ const close = () => emit('close')
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .field input,
 .field textarea {
   padding: 0.625rem 0.75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 0.875rem;
   font-family: inherit;
-  color: #0f172a;
-  background: white;
+  color: var(--color-text);
+  background: var(--color-surface);
 }
 
 .field input:focus,
 .field textarea:focus {
   outline: none;
-  border-color: #64748b;
-  box-shadow: 0 0 0 2px #e2e8f0;
+  border-color: var(--color-text-muted);
+  box-shadow: 0 0 0 2px var(--color-border);
 }
 
 .field textarea {
@@ -371,15 +396,15 @@ const close = () => emit('close')
   align-items: center;
   justify-content: space-between;
   padding: 0.875rem 1rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
 }
 
 .total-value {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .error-text {
@@ -388,7 +413,7 @@ const close = () => emit('close')
 }
 
 .state-text {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
@@ -411,7 +436,7 @@ const close = () => emit('close')
 
 .info-value {
   font-size: 0.938rem;
-  color: #0f172a;
+  color: var(--color-text);
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -425,8 +450,8 @@ const close = () => emit('close')
   display: inline-block;
   padding: 0.25rem 0.625rem;
   border-radius: 6px;
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--bg-info);
+  color: var(--fg-info);
   font-size: 0.813rem;
   font-weight: 600;
   text-transform: capitalize;
@@ -434,7 +459,7 @@ const close = () => emit('close')
 
 .modal-footer {
   padding: 1.5rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-border);
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
@@ -452,24 +477,24 @@ const close = () => emit('close')
 }
 
 .btn-secondary {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #334155;
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-body);
 }
 
 .btn-secondary:hover {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
+  background: var(--color-border);
+  border-color: var(--color-border-strong);
 }
 
 .btn-primary {
-  background: #0f172a;
-  border: 1px solid #0f172a;
+  background: var(--color-text);
+  border: 1px solid var(--color-text);
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--color-text);
 }
 
 .btn-primary:disabled {
