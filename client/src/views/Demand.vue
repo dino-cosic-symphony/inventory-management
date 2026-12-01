@@ -14,16 +14,27 @@
             <div class="trend-icon">↑</div>
             <div>
               <div class="trend-label">{{ t('demand.increasingDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('increasing').length }) }}</div>
+              <div class="trend-count">
+                {{
+                  t('demand.itemsCount', {
+                    count: getForecastsByTrend('increasing').length
+                  })
+                }}
+              </div>
             </div>
           </div>
           <div class="trend-items">
-            <div v-for="item in getForecastsByTrend('increasing').slice(0, 5)" :key="item.id" class="trend-item">
+            <div
+              v-for="item in getForecastsByTrend('increasing').slice(0, 5)"
+              :key="item.id"
+              class="trend-item"
+            >
               <span class="item-name">{{ item.item_name }}</span>
               <span class="item-change">{{ getChangePercent(item) }}%</span>
             </div>
             <div v-if="getForecastsByTrend('increasing').length > 5" class="more-items">
-              +{{ getForecastsByTrend('increasing').length - 5 }} {{ t('demand.more') }}
+              +{{ getForecastsByTrend('increasing').length - 5 }}
+              {{ t('demand.more') }}
             </div>
           </div>
         </div>
@@ -33,16 +44,27 @@
             <div class="trend-icon">→</div>
             <div>
               <div class="trend-label">{{ t('demand.stableDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('stable').length }) }}</div>
+              <div class="trend-count">
+                {{
+                  t('demand.itemsCount', {
+                    count: getForecastsByTrend('stable').length
+                  })
+                }}
+              </div>
             </div>
           </div>
           <div class="trend-items">
-            <div v-for="item in getForecastsByTrend('stable').slice(0, 5)" :key="item.id" class="trend-item">
+            <div
+              v-for="item in getForecastsByTrend('stable').slice(0, 5)"
+              :key="item.id"
+              class="trend-item"
+            >
               <span class="item-name">{{ item.item_name }}</span>
               <span class="item-change neutral">{{ getChangePercent(item) }}%</span>
             </div>
             <div v-if="getForecastsByTrend('stable').length > 5" class="more-items">
-              +{{ getForecastsByTrend('stable').length - 5 }} {{ t('demand.more') }}
+              +{{ getForecastsByTrend('stable').length - 5 }}
+              {{ t('demand.more') }}
             </div>
           </div>
         </div>
@@ -52,16 +74,27 @@
             <div class="trend-icon">↓</div>
             <div>
               <div class="trend-label">{{ t('demand.decreasingDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('decreasing').length }) }}</div>
+              <div class="trend-count">
+                {{
+                  t('demand.itemsCount', {
+                    count: getForecastsByTrend('decreasing').length
+                  })
+                }}
+              </div>
             </div>
           </div>
           <div class="trend-items">
-            <div v-for="item in getForecastsByTrend('decreasing').slice(0, 5)" :key="item.id" class="trend-item">
+            <div
+              v-for="item in getForecastsByTrend('decreasing').slice(0, 5)"
+              :key="item.id"
+              class="trend-item"
+            >
               <span class="item-name">{{ item.item_name }}</span>
               <span class="item-change">{{ getChangePercent(item) }}%</span>
             </div>
             <div v-if="getForecastsByTrend('decreasing').length > 5" class="more-items">
-              +{{ getForecastsByTrend('decreasing').length - 5 }} {{ t('demand.more') }}
+              +{{ getForecastsByTrend('decreasing').length - 5 }}
+              {{ t('demand.more') }}
             </div>
           </div>
         </div>
@@ -86,10 +119,14 @@
             </thead>
             <tbody>
               <tr v-for="forecast in forecasts" :key="forecast.id">
-                <td><strong>{{ forecast.item_sku }}</strong></td>
+                <td>
+                  <strong>{{ forecast.item_sku }}</strong>
+                </td>
                 <td>{{ forecast.item_name }}</td>
                 <td>{{ forecast.current_demand }}</td>
-                <td><strong>{{ forecast.forecasted_demand }}</strong></td>
+                <td>
+                  <strong>{{ forecast.forecasted_demand }}</strong>
+                </td>
                 <td>
                   <span :style="{ color: getChangeColor(forecast) }">
                     {{ getChangePercent(forecast) }}%
@@ -135,8 +172,8 @@ export default {
       }
 
       // Get SKUs of items that match the filters
-      const validSkus = new Set(inventoryItems.value.map(item => item.sku))
-      return allForecasts.value.filter(f => validSkus.has(f.item_sku))
+      const validSkus = new Set(inventoryItems.value.map((item) => item.sku))
+      return allForecasts.value.filter((f) => validSkus.has(f.item_sku))
     })
 
     const loadForecasts = async () => {
@@ -167,11 +204,14 @@ export default {
     })
 
     const getForecastsByTrend = (trend) => {
-      return forecasts.value.filter(f => f.trend === trend)
+      return forecasts.value.filter((f) => f.trend === trend)
     }
 
     const getChangePercent = (forecast) => {
-      const change = ((forecast.forecasted_demand - forecast.current_demand) / forecast.current_demand * 100).toFixed(1)
+      const change = (
+        ((forecast.forecasted_demand - forecast.current_demand) / forecast.current_demand) *
+        100
+      ).toFixed(1)
       return change > 0 ? `+${change}` : change
     }
 
@@ -232,8 +272,8 @@ export default {
 }
 
 .trend-card {
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 1.5rem;
   transition: all 0.2s ease;
@@ -261,7 +301,7 @@ export default {
   gap: 1rem;
   margin-bottom: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--color-surface-hover);
 }
 
 .trend-icon {
@@ -277,24 +317,24 @@ export default {
 }
 
 .increasing-card .trend-icon {
-  background: #d1fae5;
+  background: var(--bg-success);
   color: #059669;
 }
 
 .stable-card .trend-icon {
-  background: #dbeafe;
+  background: var(--bg-info);
   color: #2563eb;
 }
 
 .decreasing-card .trend-icon {
-  background: #fee2e2;
+  background: var(--bg-danger);
   color: #dc2626;
 }
 
 .trend-label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -302,7 +342,7 @@ export default {
 .trend-count {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
   margin-top: 0.25rem;
 }
 
@@ -317,18 +357,18 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 0.5rem 0.75rem;
-  background: #f8fafc;
+  background: var(--color-bg);
   border-radius: 6px;
   transition: background 0.2s;
 }
 
 .trend-item:hover {
-  background: #f1f5f9;
+  background: var(--color-surface-hover);
 }
 
 .item-name {
   font-size: 0.875rem;
-  color: #0f172a;
+  color: var(--color-text);
   font-weight: 500;
   flex: 1;
   overflow: hidden;
@@ -356,12 +396,12 @@ export default {
 }
 
 .item-change.neutral {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .more-items {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-style: italic;
   text-align: center;
   padding: 0.5rem;

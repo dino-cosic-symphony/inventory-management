@@ -16,6 +16,8 @@ export default {
     expand: 'Expand sidebar',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
+    switchToDark: 'Switch to dark mode',
+    switchToLight: 'Switch to light mode',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
