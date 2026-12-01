@@ -58,7 +58,9 @@
             <div class="stock-summary">
               <div class="summary-card primary">
                 <div class="summary-label">Quantity on Hand</div>
-                <div class="summary-value">{{ inventoryItem.quantity_on_hand }} units</div>
+                <div class="summary-value">
+                  {{ inventoryItem.quantity_on_hand }} units
+                </div>
               </div>
               <div class="summary-card" :class="getSummaryCardClass()">
                 <div class="summary-label">Stock Level</div>
@@ -80,7 +82,9 @@
 
               <div class="info-item">
                 <div class="info-label">Reorder Point</div>
-                <div class="info-value">{{ inventoryItem.reorder_point }} units</div>
+                <div class="info-value">
+                  {{ inventoryItem.reorder_point }} units
+                </div>
               </div>
 
               <div class="info-item">
@@ -89,12 +93,16 @@
                   <span
                     :style="{
                       color:
-                        inventoryItem.quantity_on_hand <= inventoryItem.reorder_point
+                        inventoryItem.quantity_on_hand <=
+                        inventoryItem.reorder_point
                           ? '#ef4444'
-                          : '#10b981'
+                          : '#10b981',
                     }"
                   >
-                    {{ inventoryItem.quantity_on_hand - inventoryItem.reorder_point }}
+                    {{
+                      inventoryItem.quantity_on_hand -
+                      inventoryItem.reorder_point
+                    }}
                     units
                   </span>
                 </div>
@@ -114,7 +122,7 @@
                   }}{{
                     totalValue.toLocaleString(undefined, {
                       minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
+                      maximumFractionDigits: 2,
                     })
                   }}
                 </div>
@@ -148,75 +156,81 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useI18n } from '../composables/useI18n'
+import { computed } from "vue";
+import { useI18n } from "../composables/useI18n";
 
-const { currentCurrency, translateProductName, translateWarehouse } = useI18n()
+const { currentCurrency, translateProductName, translateWarehouse } = useI18n();
 
 const currencySymbol = computed(() => {
-  return currentCurrency.value === 'JPY' ? '¥' : '$'
-})
+  return currentCurrency.value === "JPY" ? "¥" : "$";
+});
 
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
+    default: false,
   },
   inventoryItem: {
     type: Object,
-    default: null
-  }
-})
+    default: null,
+  },
+});
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(["close"]);
 
 const totalValue = computed(() => {
-  if (!props.inventoryItem) return 0
-  return props.inventoryItem.quantity_on_hand * props.inventoryItem.unit_cost
-})
+  if (!props.inventoryItem) return 0;
+  return props.inventoryItem.quantity_on_hand * props.inventoryItem.unit_cost;
+});
 
 const stockPercentage = computed(() => {
-  if (!props.inventoryItem || props.inventoryItem.reorder_point === 0) return 0
+  if (!props.inventoryItem || props.inventoryItem.reorder_point === 0) return 0;
   return Math.round(
-    (props.inventoryItem.quantity_on_hand / props.inventoryItem.reorder_point) * 100
-  )
-})
+    (props.inventoryItem.quantity_on_hand / props.inventoryItem.reorder_point) *
+      100,
+  );
+});
 
 const close = () => {
-  emit('close')
-}
+  emit("close");
+};
 
 const getStockStatus = () => {
-  if (!props.inventoryItem) return 'Unknown'
-  if (props.inventoryItem.quantity_on_hand <= props.inventoryItem.reorder_point) {
-    return 'Low Stock'
-  } else if (props.inventoryItem.quantity_on_hand <= props.inventoryItem.reorder_point * 1.5) {
-    return 'Adequate'
+  if (!props.inventoryItem) return "Unknown";
+  if (
+    props.inventoryItem.quantity_on_hand <= props.inventoryItem.reorder_point
+  ) {
+    return "Low Stock";
+  } else if (
+    props.inventoryItem.quantity_on_hand <=
+    props.inventoryItem.reorder_point * 1.5
+  ) {
+    return "Adequate";
   } else {
-    return 'In Stock'
+    return "In Stock";
   }
-}
+};
 
 const getStockStatusClass = () => {
-  const status = getStockStatus()
-  if (status === 'Low Stock') return 'danger'
-  if (status === 'Adequate') return 'warning'
-  return 'success'
-}
+  const status = getStockStatus();
+  if (status === "Low Stock") return "danger";
+  if (status === "Adequate") return "warning";
+  return "success";
+};
 
 const getStockIconClass = () => {
-  const status = getStockStatus()
-  if (status === 'Low Stock') return 'danger-icon'
-  if (status === 'Adequate') return 'warning-icon'
-  return 'success-icon'
-}
+  const status = getStockStatus();
+  if (status === "Low Stock") return "danger-icon";
+  if (status === "Adequate") return "warning-icon";
+  return "success-icon";
+};
 
 const getSummaryCardClass = () => {
-  const status = getStockStatus()
-  if (status === 'Low Stock') return 'danger-card'
-  if (status === 'Adequate') return 'warning-card'
-  return 'success-card'
-}
+  const status = getStockStatus();
+  if (status === "Low Stock") return "danger-card";
+  if (status === "Adequate") return "warning-card";
+  return "success-card";
+};
 </script>
 
 <style scoped>
@@ -332,7 +346,7 @@ const getSummaryCardClass = () => {
 .item-sku {
   font-size: 0.875rem;
   color: var(--color-text-muted);
-  font-family: 'Monaco', 'Courier New', monospace;
+  font-family: "Monaco", "Courier New", monospace;
 }
 
 .stock-badge {

@@ -1,5 +1,8 @@
 <template>
-  <div class="app-shell" :class="{ 'is-collapsed': railLayout, 'is-mobile-open': mobileOpen }">
+  <div
+    class="app-shell"
+    :class="{ 'is-collapsed': railLayout, 'is-mobile-open': mobileOpen }"
+  >
     <AppSidebar />
     <div class="sidebar-overlay" @click="closeMobile"></div>
     <div class="app-main">
@@ -33,8 +36,12 @@
           <button
             class="theme-toggle"
             type="button"
-            :aria-label="theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')"
-            :title="theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')"
+            :aria-label="
+              theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')
+            "
+            :title="
+              theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')
+            "
             @click="toggleTheme"
           >
             <!-- Shows the mode you will switch TO: sun while dark, moon while light -->
@@ -83,7 +90,10 @@
       </main>
     </div>
 
-    <ProfileDetailsModal :is-open="showProfileDetails" @close="showProfileDetails = false" />
+    <ProfileDetailsModal
+      :is-open="showProfileDetails"
+      @close="showProfileDetails = false"
+    />
 
     <TasksModal
       :is-open="showTasks"
@@ -97,145 +107,154 @@
 </template>
 
 <script>
-import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { api } from './api'
-import { useAuth } from './composables/useAuth'
-import { useI18n } from './composables/useI18n'
-import { useTheme } from './composables/useTheme'
-import FilterBar from './components/FilterBar.vue'
-import ProfileMenu from './components/ProfileMenu.vue'
-import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
-import TasksModal from './components/TasksModal.vue'
-import LanguageSwitcher from './components/LanguageSwitcher.vue'
-import AppSidebar from './components/AppSidebar.vue'
-import { useSidebar } from './composables/useSidebar'
-import { navItems, isActivePath } from './navigation'
+import { ref, onMounted, onBeforeUnmount, computed, watch } from "vue";
+import { useRoute } from "vue-router";
+import { api } from "./api";
+import { useAuth } from "./composables/useAuth";
+import { useI18n } from "./composables/useI18n";
+import { useTheme } from "./composables/useTheme";
+import FilterBar from "./components/FilterBar.vue";
+import ProfileMenu from "./components/ProfileMenu.vue";
+import ProfileDetailsModal from "./components/ProfileDetailsModal.vue";
+import TasksModal from "./components/TasksModal.vue";
+import LanguageSwitcher from "./components/LanguageSwitcher.vue";
+import AppSidebar from "./components/AppSidebar.vue";
+import { useSidebar } from "./composables/useSidebar";
+import { navItems, isActivePath } from "./navigation";
 
 export default {
-  name: 'App',
+  name: "App",
   components: {
     FilterBar,
     ProfileMenu,
     ProfileDetailsModal,
     TasksModal,
     LanguageSwitcher,
-    AppSidebar
+    AppSidebar,
   },
   setup() {
-    const { currentUser } = useAuth()
-    const { t } = useI18n()
-    const { theme, toggleTheme } = useTheme()
-    const route = useRoute()
-    const { railLayout, mobileOpen, tabletExpanded, openMobile, closeMobile, closeTabletExpanded } =
-      useSidebar()
+    const { currentUser } = useAuth();
+    const { t } = useI18n();
+    const { theme, toggleTheme } = useTheme();
+    const route = useRoute();
+    const {
+      railLayout,
+      mobileOpen,
+      tabletExpanded,
+      openMobile,
+      closeMobile,
+      closeTabletExpanded,
+    } = useSidebar();
 
     // Top bar title comes from the same nav config as the sidebar
     const pageTitle = computed(() => {
-      const item = navItems.find((i) => isActivePath(i.to, route.path))
-      return item ? t(item.labelKey) : ''
-    })
+      const item = navItems.find((i) => isActivePath(i.to, route.path));
+      return item ? t(item.labelKey) : "";
+    });
 
     // Drawer closes after navigating
     watch(
       () => route.path,
       () => {
-        closeMobile()
-        closeTabletExpanded()
-      }
-    )
+        closeMobile();
+        closeTabletExpanded();
+      },
+    );
 
     const onKeydown = (e) => {
-      if (e.key !== 'Escape') return
-      if (mobileOpen.value) closeMobile()
-      if (tabletExpanded.value) closeTabletExpanded()
-    }
+      if (e.key !== "Escape") return;
+      if (mobileOpen.value) closeMobile();
+      if (tabletExpanded.value) closeTabletExpanded();
+    };
     // Outside click collapses the tablet overlay (clicks inside the sidebar are ignored,
     // including the toggle itself, which handles its own state)
     const onPointerDown = (e) => {
-      if (!tabletExpanded.value) return
-      const sidebarEl = document.getElementById('app-sidebar')
-      if (sidebarEl && !sidebarEl.contains(e.target)) closeTabletExpanded()
-    }
+      if (!tabletExpanded.value) return;
+      const sidebarEl = document.getElementById("app-sidebar");
+      if (sidebarEl && !sidebarEl.contains(e.target)) closeTabletExpanded();
+    };
     onMounted(() => {
-      window.addEventListener('keydown', onKeydown)
-      document.addEventListener('pointerdown', onPointerDown)
-    })
+      window.addEventListener("keydown", onKeydown);
+      document.addEventListener("pointerdown", onPointerDown);
+    });
     onBeforeUnmount(() => {
-      window.removeEventListener('keydown', onKeydown)
-      document.removeEventListener('pointerdown', onPointerDown)
-    })
+      window.removeEventListener("keydown", onKeydown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    });
 
-    const showProfileDetails = ref(false)
-    const showTasks = ref(false)
-    const apiTasks = ref([])
+    const showProfileDetails = ref(false);
+    const showTasks = ref(false);
+    const apiTasks = ref([]);
 
     // Merge mock tasks from currentUser with API tasks
     const tasks = computed(() => {
-      return [...currentUser.value.tasks, ...apiTasks.value]
-    })
+      return [...currentUser.value.tasks, ...apiTasks.value];
+    });
 
     const loadTasks = async () => {
       try {
-        apiTasks.value = await api.getTasks()
+        apiTasks.value = await api.getTasks();
       } catch (err) {
-        console.error('Failed to load tasks:', err)
+        console.error("Failed to load tasks:", err);
       }
-    }
+    };
 
     const addTask = async (taskData) => {
       try {
-        const newTask = await api.createTask(taskData)
+        const newTask = await api.createTask(taskData);
         // Add new task to the beginning of the array
-        apiTasks.value.unshift(newTask)
+        apiTasks.value.unshift(newTask);
       } catch (err) {
-        console.error('Failed to add task:', err)
+        console.error("Failed to add task:", err);
       }
-    }
+    };
 
     const deleteTask = async (taskId) => {
       try {
         // Check if it's a mock task (from currentUser)
-        const isMockTask = currentUser.value.tasks.some((t) => t.id === taskId)
+        const isMockTask = currentUser.value.tasks.some((t) => t.id === taskId);
 
         if (isMockTask) {
           // Remove from mock tasks
-          const index = currentUser.value.tasks.findIndex((t) => t.id === taskId)
+          const index = currentUser.value.tasks.findIndex(
+            (t) => t.id === taskId,
+          );
           if (index !== -1) {
-            currentUser.value.tasks.splice(index, 1)
+            currentUser.value.tasks.splice(index, 1);
           }
         } else {
           // Remove from API tasks
-          await api.deleteTask(taskId)
-          apiTasks.value = apiTasks.value.filter((t) => t.id !== taskId)
+          await api.deleteTask(taskId);
+          apiTasks.value = apiTasks.value.filter((t) => t.id !== taskId);
         }
       } catch (err) {
-        console.error('Failed to delete task:', err)
+        console.error("Failed to delete task:", err);
       }
-    }
+    };
 
     const toggleTask = async (taskId) => {
       try {
         // Check if it's a mock task (from currentUser)
-        const mockTask = currentUser.value.tasks.find((t) => t.id === taskId)
+        const mockTask = currentUser.value.tasks.find((t) => t.id === taskId);
 
         if (mockTask) {
           // Toggle mock task status
-          mockTask.status = mockTask.status === 'pending' ? 'completed' : 'pending'
+          mockTask.status =
+            mockTask.status === "pending" ? "completed" : "pending";
         } else {
           // Toggle API task
-          const updatedTask = await api.toggleTask(taskId)
-          const index = apiTasks.value.findIndex((t) => t.id === taskId)
+          const updatedTask = await api.toggleTask(taskId);
+          const index = apiTasks.value.findIndex((t) => t.id === taskId);
           if (index !== -1) {
-            apiTasks.value[index] = updatedTask
+            apiTasks.value[index] = updatedTask;
           }
         }
       } catch (err) {
-        console.error('Failed to toggle task:', err)
+        console.error("Failed to toggle task:", err);
       }
-    }
+    };
 
-    onMounted(loadTasks)
+    onMounted(loadTasks);
 
     return {
       t,
@@ -251,10 +270,10 @@ export default {
       tasks,
       addTask,
       deleteTask,
-      toggleTask
-    }
-  }
-}
+      toggleTask,
+    };
+  },
+};
 </script>
 
 <style>
@@ -340,7 +359,7 @@ export default {
 }
 /* Dark palette: only overrides tokens, so components need no per-theme CSS.
    color-scheme makes native controls (inputs, selects, scrollbars) render dark too. */
-:root[data-theme='dark'] {
+:root[data-theme="dark"] {
   color-scheme: dark;
 
   --color-bg: #0f172a;
@@ -396,10 +415,10 @@ export default {
 
 body {
   font-family:
-    'Inter',
+    "Inter",
     -apple-system,
     BlinkMacSystemFont,
-    'Segoe UI',
+    "Segoe UI",
     Roboto,
     Oxygen,
     Ubuntu,

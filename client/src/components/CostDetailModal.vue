@@ -52,18 +52,27 @@
                   <div class="cost-info">
                     <div class="cost-name">Procurement</div>
                     <div class="cost-amount">
-                      {{ currencySymbol }}{{ costData.procurement.toLocaleString() }}
+                      {{ currencySymbol
+                      }}{{ costData.procurement.toLocaleString() }}
                     </div>
                   </div>
                 </div>
-                <div class="cost-percentage">{{ getProcurementPercentage() }}% of total</div>
+                <div class="cost-percentage">
+                  {{ getProcurementPercentage() }}% of total
+                </div>
               </div>
 
               <div class="cost-item operational">
                 <div class="cost-header">
                   <div class="cost-icon">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="8"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      />
                       <path
                         d="M12 8V12L15 15"
                         stroke="currentColor"
@@ -75,18 +84,27 @@
                   <div class="cost-info">
                     <div class="cost-name">Operational</div>
                     <div class="cost-amount">
-                      {{ currencySymbol }}{{ costData.operational.toLocaleString() }}
+                      {{ currencySymbol
+                      }}{{ costData.operational.toLocaleString() }}
                     </div>
                   </div>
                 </div>
-                <div class="cost-percentage">{{ getOperationalPercentage() }}% of total</div>
+                <div class="cost-percentage">
+                  {{ getOperationalPercentage() }}% of total
+                </div>
               </div>
 
               <div class="cost-item labor">
                 <div class="cost-header">
                   <div class="cost-icon">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" />
+                      <circle
+                        cx="12"
+                        cy="8"
+                        r="4"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      />
                       <path
                         d="M6 20C6 16.6863 8.68629 14 12 14C15.3137 14 18 16.6863 18 20"
                         stroke="currentColor"
@@ -101,7 +119,9 @@
                     </div>
                   </div>
                 </div>
-                <div class="cost-percentage">{{ getLaborPercentage() }}% of total</div>
+                <div class="cost-percentage">
+                  {{ getLaborPercentage() }}% of total
+                </div>
               </div>
 
               <div class="cost-item overhead">
@@ -119,11 +139,14 @@
                   <div class="cost-info">
                     <div class="cost-name">Overhead</div>
                     <div class="cost-amount">
-                      {{ currencySymbol }}{{ costData.overhead.toLocaleString() }}
+                      {{ currencySymbol
+                      }}{{ costData.overhead.toLocaleString() }}
                     </div>
                   </div>
                 </div>
-                <div class="cost-percentage">{{ getOverheadPercentage() }}% of total</div>
+                <div class="cost-percentage">
+                  {{ getOverheadPercentage() }}% of total
+                </div>
               </div>
             </div>
           </div>
@@ -138,61 +161,61 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useI18n } from '../composables/useI18n'
+import { computed } from "vue";
+import { useI18n } from "../composables/useI18n";
 
-const { currentCurrency } = useI18n()
+const { currentCurrency } = useI18n();
 
 const currencySymbol = computed(() => {
-  return currentCurrency.value === 'JPY' ? '¥' : '$'
-})
+  return currentCurrency.value === "JPY" ? "¥" : "$";
+});
 
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
+    default: false,
   },
   costData: {
     type: Object,
-    default: null
-  }
-})
+    default: null,
+  },
+});
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(["close"]);
 
 const totalCosts = computed(() => {
-  if (!props.costData) return 0
+  if (!props.costData) return 0;
   return (
     props.costData.procurement +
     props.costData.operational +
     props.costData.labor +
     props.costData.overhead
-  )
-})
+  );
+});
 
 const getProcurementPercentage = () => {
-  if (!props.costData || totalCosts.value === 0) return 0
-  return ((props.costData.procurement / totalCosts.value) * 100).toFixed(1)
-}
+  if (!props.costData || totalCosts.value === 0) return 0;
+  return ((props.costData.procurement / totalCosts.value) * 100).toFixed(1);
+};
 
 const getOperationalPercentage = () => {
-  if (!props.costData || totalCosts.value === 0) return 0
-  return ((props.costData.operational / totalCosts.value) * 100).toFixed(1)
-}
+  if (!props.costData || totalCosts.value === 0) return 0;
+  return ((props.costData.operational / totalCosts.value) * 100).toFixed(1);
+};
 
 const getLaborPercentage = () => {
-  if (!props.costData || totalCosts.value === 0) return 0
-  return ((props.costData.labor / totalCosts.value) * 100).toFixed(1)
-}
+  if (!props.costData || totalCosts.value === 0) return 0;
+  return ((props.costData.labor / totalCosts.value) * 100).toFixed(1);
+};
 
 const getOverheadPercentage = () => {
-  if (!props.costData || totalCosts.value === 0) return 0
-  return ((props.costData.overhead / totalCosts.value) * 100).toFixed(1)
-}
+  if (!props.costData || totalCosts.value === 0) return 0;
+  return ((props.costData.overhead / totalCosts.value) * 100).toFixed(1);
+};
 
 const close = () => {
-  emit('close')
-}
+  emit("close");
+};
 </script>
 
 <style scoped>

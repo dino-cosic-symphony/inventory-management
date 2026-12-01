@@ -5,14 +5,14 @@ Paste at the top of the global (unscoped) `<style>` block in `client/src/App.vue
 ```css
 :root {
   /* Spacing: 4px base scale. Use these for every padding, margin and gap. */
-  --space-1: 0.25rem;   /* 4px */
-  --space-2: 0.5rem;    /* 8px */
-  --space-3: 0.75rem;   /* 12px */
-  --space-4: 1rem;      /* 16px */
-  --space-5: 1.25rem;   /* 20px */
-  --space-6: 1.5rem;    /* 24px */
-  --space-8: 2rem;      /* 32px */
-  --space-10: 2.5rem;   /* 40px */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
 
   /* Surfaces and text (existing slate palette) */
   --color-bg: #f8fafc;
@@ -65,16 +65,16 @@ Paste at the top of the global (unscoped) `<style>` block in `client/src/App.vue
 
 When converting existing global styles, round to the nearest step:
 
-| Old | Token |
-|---|---|
+| Old                    | Token                     |
+| ---------------------- | ------------------------- |
 | `0.313rem`, `0.375rem` | `--space-1` / `--space-2` |
-| `0.5rem`, `0.625rem` | `--space-2` |
-| `0.75rem`, `0.875rem` | `--space-3` |
-| `1rem` | `--space-4` |
-| `1.25rem` | `--space-5` |
-| `1.5rem` | `--space-6` |
-| `2rem` | `--space-8` |
-| `#e2e8f0` | `--color-border` |
-| `#64748b` | `--color-text-muted` |
-| `#0f172a` | `--color-text` |
-| `border-radius: 10px` | `--radius-lg` |
+| `0.5rem`, `0.625rem`   | `--space-2`               |
+| `0.75rem`, `0.875rem`  | `--space-3`               |
+| `1rem`                 | `--space-4`               |
+| `1.25rem`              | `--space-5`               |
+| `1.5rem`               | `--space-6`               |
+| `2rem`                 | `--space-8`               |
+| `#e2e8f0`              | `--color-border`          |
+| `#64748b`              | `--color-text-muted`      |
+| `#0f172a`              | `--color-text`            |
+| `border-radius: 10px`  | `--radius-lg`             |

@@ -5,15 +5,15 @@
     :class="{
       'is-collapsed': effectiveCollapsed,
       'is-open': mobileOpen,
-      'is-tablet-expanded': isTablet && tabletExpanded
+      'is-tablet-expanded': isTablet && tabletExpanded,
     }"
     :aria-label="t('nav.companyName')"
   >
     <div class="sidebar-brand">
       <span class="brand-mark" aria-hidden="true">{{ monogram }}</span>
       <div class="brand-text">
-        <span class="brand-name">{{ t('nav.companyName') }}</span>
-        <span class="brand-subtitle">{{ t('nav.subtitle') }}</span>
+        <span class="brand-name">{{ t("nav.companyName") }}</span>
+        <span class="brand-subtitle">{{ t("nav.subtitle") }}</span>
       </div>
       <button
         class="drawer-close"
@@ -91,34 +91,36 @@
         <path d="M11 17l-5-5 5-5" />
         <path d="M18 17l-5-5 5-5" />
       </svg>
-      <span class="nav-label">{{ t('nav.collapse') }}</span>
+      <span class="nav-label">{{ t("nav.collapse") }}</span>
     </button>
   </aside>
 </template>
 
 <script>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { useI18n } from '../composables/useI18n'
-import { useSidebar } from '../composables/useSidebar'
-import { navGroups, isActivePath } from '../navigation'
+import { computed } from "vue";
+import { useRoute } from "vue-router";
+import { useI18n } from "../composables/useI18n";
+import { useSidebar } from "../composables/useSidebar";
+import { navGroups, isActivePath } from "../navigation";
 
 export default {
-  name: 'AppSidebar',
+  name: "AppSidebar",
   setup() {
-    const route = useRoute()
-    const { t } = useI18n()
+    const route = useRoute();
+    const { t } = useI18n();
     const {
       effectiveCollapsed,
       isTablet,
       tabletExpanded,
       mobileOpen,
       toggleCollapsed,
-      closeMobile
-    } = useSidebar()
+      closeMobile,
+    } = useSidebar();
 
-    const monogram = computed(() => (t('nav.companyName') || '').trim().charAt(0).toUpperCase())
-    const isActive = (to) => isActivePath(to, route.path)
+    const monogram = computed(() =>
+      (t("nav.companyName") || "").trim().charAt(0).toUpperCase(),
+    );
+    const isActive = (to) => isActivePath(to, route.path);
 
     return {
       t,
@@ -130,10 +132,10 @@ export default {
       closeMobile,
       monogram,
       groups: navGroups,
-      isActive
-    }
-  }
-}
+      isActive,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -268,7 +270,7 @@ export default {
 }
 
 .nav-link.active::before {
-  content: '';
+  content: "";
   position: absolute;
   left: calc(var(--space-3) * -1);
   top: 8px;

@@ -4,7 +4,7 @@
       <div v-if="isOpen" class="modal-overlay" @click="close">
         <div class="modal-container" @click.stop>
           <div class="modal-header">
-            <h3 class="modal-title">{{ t('profileDetails.title') }}</h3>
+            <h3 class="modal-title">{{ t("profileDetails.title") }}</h3>
             <button class="close-button" @click="close">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path
@@ -29,32 +29,32 @@
 
               <div class="info-grid">
                 <div class="info-item">
-                  <div class="info-label">{{ t('profileDetails.email') }}</div>
+                  <div class="info-label">{{ t("profileDetails.email") }}</div>
                   <div class="info-value">{{ currentUser.email }}</div>
                 </div>
 
                 <div class="info-item">
                   <div class="info-label">
-                    {{ t('profileDetails.department') }}
+                    {{ t("profileDetails.department") }}
                   </div>
                   <div class="info-value">{{ currentUser.department }}</div>
                 </div>
 
                 <div class="info-item">
                   <div class="info-label">
-                    {{ t('profileDetails.location') }}
+                    {{ t("profileDetails.location") }}
                   </div>
                   <div class="info-value">{{ currentUser.location }}</div>
                 </div>
 
                 <div class="info-item">
-                  <div class="info-label">{{ t('profileDetails.phone') }}</div>
+                  <div class="info-label">{{ t("profileDetails.phone") }}</div>
                   <div class="info-value">{{ currentUser.phone }}</div>
                 </div>
 
                 <div class="info-item">
                   <div class="info-label">
-                    {{ t('profileDetails.joinDate') }}
+                    {{ t("profileDetails.joinDate") }}
                   </div>
                   <div class="info-value">
                     {{ formatDate(currentUser.joinDate) }}
@@ -63,9 +63,11 @@
 
                 <div class="info-item">
                   <div class="info-label">
-                    {{ t('profileDetails.employeeId') }}
+                    {{ t("profileDetails.employeeId") }}
                   </div>
-                  <div class="info-value">CC-{{ currentUser.id.toString().padStart(5, '0') }}</div>
+                  <div class="info-value">
+                    CC-{{ currentUser.id.toString().padStart(5, "0") }}
+                  </div>
                 </div>
               </div>
             </div>
@@ -73,7 +75,7 @@
 
           <div class="modal-footer">
             <button class="btn-secondary" @click="close">
-              {{ t('profileDetails.close') }}
+              {{ t("profileDetails.close") }}
             </button>
           </div>
         </div>
@@ -83,34 +85,34 @@
 </template>
 
 <script setup>
-import { useAuth } from '../composables/useAuth'
-import { useI18n } from '../composables/useI18n'
+import { useAuth } from "../composables/useAuth";
+import { useI18n } from "../composables/useI18n";
 
-const { currentUser, getInitials } = useAuth()
-const { t, currentLocale } = useI18n()
+const { currentUser, getInitials } = useAuth();
+const { t, currentLocale } = useI18n();
 
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
-  }
-})
+    default: false,
+  },
+});
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(["close"]);
 
 const close = () => {
-  emit('close')
-}
+  emit("close");
+};
 
 const formatDate = (dateString) => {
-  const date = new Date(dateString)
-  const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
+  const date = new Date(dateString);
+  const locale = currentLocale.value === "ja" ? "ja-JP" : "en-US";
   return date.toLocaleDateString(locale, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+};
 </script>
 
 <style scoped>

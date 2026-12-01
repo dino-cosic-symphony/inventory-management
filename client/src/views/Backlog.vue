@@ -12,18 +12,18 @@
         <div class="stat-card danger">
           <div class="stat-label">High Priority</div>
           <div class="stat-value">
-            {{ getBacklogByPriority('high').length }}
+            {{ getBacklogByPriority("high").length }}
           </div>
         </div>
         <div class="stat-card warning">
           <div class="stat-label">Medium Priority</div>
           <div class="stat-value">
-            {{ getBacklogByPriority('medium').length }}
+            {{ getBacklogByPriority("medium").length }}
           </div>
         </div>
         <div class="stat-card info">
           <div class="stat-label">Low Priority</div>
-          <div class="stat-value">{{ getBacklogByPriority('low').length }}</div>
+          <div class="stat-value">{{ getBacklogByPriority("low").length }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Total Backlog Items</div>
@@ -35,7 +35,10 @@
         <div class="card-header">
           <h3 class="card-title">Backlog Items</h3>
         </div>
-        <div v-if="backlogItems.length === 0" style="padding: 3rem; text-align: center">
+        <div
+          v-if="backlogItems.length === 0"
+          style="padding: 3rem; text-align: center"
+        >
           <p style="font-size: 1.125rem; color: #10b981; font-weight: 600">
             ✓ No backlog items - all orders can be fulfilled!
           </p>
@@ -67,13 +70,14 @@
                 <td>{{ item.quantity_available }}</td>
                 <td>
                   <span class="badge danger">
-                    {{ item.quantity_needed - item.quantity_available }} units short
+                    {{ item.quantity_needed - item.quantity_available }} units
+                    short
                   </span>
                 </td>
                 <td>
                   <span
                     :style="{
-                      color: item.days_delayed > 7 ? '#ef4444' : '#f59e0b'
+                      color: item.days_delayed > 7 ? '#ef4444' : '#f59e0b',
                     }"
                   >
                     {{ item.days_delayed }} days
@@ -94,71 +98,75 @@
 </template>
 
 <script>
-import { ref, onMounted, watch, computed } from 'vue'
-import { api } from '../api'
-import { useFilters } from '../composables/useFilters'
+import { ref, onMounted, watch, computed } from "vue";
+import { api } from "../api";
+import { useFilters } from "../composables/useFilters";
 
 export default {
-  name: 'Backlog',
+  name: "Backlog",
   setup() {
-    const loading = ref(true)
-    const error = ref(null)
-    const allBacklogItems = ref([])
-    const inventoryItems = ref([])
+    const loading = ref(true);
+    const error = ref(null);
+    const allBacklogItems = ref([]);
+    const inventoryItems = ref([]);
 
     // Use shared filters
-    const { selectedLocation, selectedCategory, getCurrentFilters } = useFilters()
+    const { selectedLocation, selectedCategory, getCurrentFilters } =
+      useFilters();
 
     // Filter backlog based on inventory filters
     const backlogItems = computed(() => {
-      if (selectedLocation.value === 'all' && selectedCategory.value === 'all') {
-        return allBacklogItems.value
+      if (
+        selectedLocation.value === "all" &&
+        selectedCategory.value === "all"
+      ) {
+        return allBacklogItems.value;
       }
 
       // Get SKUs of items that match the filters
-      const validSkus = new Set(inventoryItems.value.map((item) => item.sku))
-      return allBacklogItems.value.filter((b) => validSkus.has(b.item_sku))
-    })
+      const validSkus = new Set(inventoryItems.value.map((item) => item.sku));
+      return allBacklogItems.value.filter((b) => validSkus.has(b.item_sku));
+    });
 
     const loadBacklog = async () => {
       try {
-        loading.value = true
-        const filters = getCurrentFilters()
+        loading.value = true;
+        const filters = getCurrentFilters();
 
         const [backlogData, inventoryData] = await Promise.all([
           api.getBacklog(),
           api.getInventory({
             warehouse: filters.warehouse,
-            category: filters.category
-          })
-        ])
+            category: filters.category,
+          }),
+        ]);
 
-        allBacklogItems.value = backlogData
-        inventoryItems.value = inventoryData
+        allBacklogItems.value = backlogData;
+        inventoryItems.value = inventoryData;
       } catch (err) {
-        error.value = 'Failed to load backlog: ' + err.message
+        error.value = "Failed to load backlog: " + err.message;
       } finally {
-        loading.value = false
+        loading.value = false;
       }
-    }
+    };
 
     const getBacklogByPriority = (priority) => {
-      return backlogItems.value.filter((item) => item.priority === priority)
-    }
+      return backlogItems.value.filter((item) => item.priority === priority);
+    };
 
     // Watch for filter changes and reload data
     watch([selectedLocation, selectedCategory], () => {
-      loadBacklog()
-    })
+      loadBacklog();
+    });
 
-    onMounted(loadBacklog)
+    onMounted(loadBacklog);
 
     return {
       loading,
       error,
       backlogItems,
-      getBacklogByPriority
-    }
-  }
-}
+      getBacklogByPriority,
+    };
+  },
+};
 </script>

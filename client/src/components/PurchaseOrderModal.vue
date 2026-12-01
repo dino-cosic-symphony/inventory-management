@@ -5,7 +5,7 @@
         <div class="modal-container" @click.stop>
           <div class="modal-header">
             <h3 class="modal-title">
-              {{ mode === 'view' ? 'Purchase Order' : 'Create Purchase Order' }}
+              {{ mode === "view" ? "Purchase Order" : "Create Purchase Order" }}
             </h3>
             <button class="close-button" @click="close" aria-label="Close">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -23,13 +23,19 @@
             <div class="item-summary">
               <div class="item-name">{{ backlogItem.item_name }}</div>
               <div class="item-meta">
-                SKU: {{ backlogItem.item_sku }} &middot; Order {{ backlogItem.order_id }} &middot;
-                Shortage {{ shortage }} units
+                SKU: {{ backlogItem.item_sku }} &middot; Order
+                {{ backlogItem.order_id }} &middot; Shortage
+                {{ shortage }} units
               </div>
             </div>
 
             <!-- Create mode -->
-            <form v-if="mode === 'create'" id="po-form" class="po-form" @submit.prevent="submit">
+            <form
+              v-if="mode === 'create'"
+              id="po-form"
+              class="po-form"
+              @submit.prevent="submit"
+            >
               <label class="field">
                 <span class="field-label">Supplier name</span>
                 <input v-model.trim="form.supplier_name" type="text" required />
@@ -38,7 +44,13 @@
               <div class="field-row">
                 <label class="field">
                   <span class="field-label">Quantity</span>
-                  <input v-model.number="form.quantity" type="number" min="1" step="1" required />
+                  <input
+                    v-model.number="form.quantity"
+                    type="number"
+                    min="1"
+                    step="1"
+                    required
+                  />
                 </label>
                 <label class="field">
                   <span class="field-label">Unit cost (USD)</span>
@@ -54,7 +66,11 @@
 
               <label class="field">
                 <span class="field-label">Expected delivery date</span>
-                <input v-model="form.expected_delivery_date" type="date" required />
+                <input
+                  v-model="form.expected_delivery_date"
+                  type="date"
+                  required
+                />
               </label>
 
               <label class="field">
@@ -72,7 +88,9 @@
 
             <!-- View mode -->
             <template v-else>
-              <div v-if="loading" class="state-text">Loading purchase order...</div>
+              <div v-if="loading" class="state-text">
+                Loading purchase order...
+              </div>
               <div v-else-if="error" class="error-text">{{ error }}</div>
               <div v-else-if="po" class="info-grid">
                 <div class="info-item">
@@ -117,7 +135,7 @@
                 </div>
                 <div class="info-item full">
                   <div class="info-label">Notes</div>
-                  <div class="info-value">{{ po.notes || 'None' }}</div>
+                  <div class="info-value">{{ po.notes || "None" }}</div>
                 </div>
               </div>
             </template>
@@ -125,7 +143,7 @@
 
           <div class="modal-footer">
             <button class="btn-secondary" type="button" @click="close">
-              {{ mode === 'view' ? 'Close' : 'Cancel' }}
+              {{ mode === "view" ? "Close" : "Cancel" }}
             </button>
             <button
               v-if="mode === 'create'"
@@ -134,7 +152,7 @@
               form="po-form"
               :disabled="saving"
             >
-              {{ saving ? 'Saving...' : 'Create Purchase Order' }}
+              {{ saving ? "Saving..." : "Create Purchase Order" }}
             </button>
           </div>
         </div>
@@ -144,99 +162,108 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
-import { api } from '../api'
-import { formatCurrencyWithDecimals } from '../utils/currency'
+import { ref, reactive, computed, watch } from "vue";
+import { api } from "../api";
+import { formatCurrencyWithDecimals } from "../utils/currency";
 
 const props = defineProps({
   isOpen: { type: Boolean, default: false },
   backlogItem: { type: Object, default: null },
-  mode: { type: String, default: 'create' } // 'create' | 'view'
-})
+  mode: { type: String, default: "create" }, // 'create' | 'view'
+});
 
-const emit = defineEmits(['close', 'po-created'])
+const emit = defineEmits(["close", "po-created"]);
 
 const form = reactive({
-  supplier_name: '',
+  supplier_name: "",
   quantity: 1,
   unit_cost: null,
-  expected_delivery_date: '',
-  notes: ''
-})
-const saving = ref(false)
-const loading = ref(false)
-const error = ref(null)
-const po = ref(null)
+  expected_delivery_date: "",
+  notes: "",
+});
+const saving = ref(false);
+const loading = ref(false);
+const error = ref(null);
+const po = ref(null);
 
 const shortage = computed(() => {
-  if (!props.backlogItem) return 0
-  return Math.max(0, props.backlogItem.quantity_needed - props.backlogItem.quantity_available)
-})
+  if (!props.backlogItem) return 0;
+  return Math.max(
+    0,
+    props.backlogItem.quantity_needed - props.backlogItem.quantity_available,
+  );
+});
 
-const total = computed(() => (Number(form.quantity) || 0) * (Number(form.unit_cost) || 0))
+const total = computed(
+  () => (Number(form.quantity) || 0) * (Number(form.unit_cost) || 0),
+);
 
 // Amounts are stored in USD; always show cents here since unit costs are fractional
-const money = (value) => formatCurrencyWithDecimals(Number(value) || 0, 'USD', 2)
+const money = (value) =>
+  formatCurrencyWithDecimals(Number(value) || 0, "USD", 2);
 
 const formatDate = (value) => {
-  if (!value) return 'N/A'
+  if (!value) return "N/A";
   // Date-only strings (YYYY-MM-DD) parse as UTC and can display a day early in
   // western timezones; append a local time so they render as the same calendar day.
-  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value)
-  if (isNaN(date.getTime())) return 'N/A'
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
+  const date = new Date(
+    /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value,
+  );
+  if (isNaN(date.getTime())) return "N/A";
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+};
 
 const resetForm = () => {
-  form.supplier_name = ''
+  form.supplier_name = "";
   // Default to the shortfall, but never below 1 so the field starts valid
-  form.quantity = Math.max(1, shortage.value)
-  form.unit_cost = null
-  form.expected_delivery_date = ''
-  form.notes = ''
-  error.value = null
-  saving.value = false
-}
+  form.quantity = Math.max(1, shortage.value);
+  form.unit_cost = null;
+  form.expected_delivery_date = "";
+  form.notes = "";
+  error.value = null;
+  saving.value = false;
+};
 
 const loadPO = async () => {
-  loading.value = true
-  error.value = null
-  po.value = null
-  const requestedId = props.backlogItem.id
+  loading.value = true;
+  error.value = null;
+  po.value = null;
+  const requestedId = props.backlogItem.id;
   try {
-    const result = await api.getPurchaseOrderByBacklogItem(requestedId)
+    const result = await api.getPurchaseOrderByBacklogItem(requestedId);
     // Ignore a stale response if the modal was closed or retargeted meanwhile
-    if (props.isOpen && props.backlogItem?.id === requestedId) po.value = result
+    if (props.isOpen && props.backlogItem?.id === requestedId)
+      po.value = result;
   } catch (err) {
-    error.value = err.response?.data?.detail || 'Failed to load purchase order'
-    console.error(err)
+    error.value = err.response?.data?.detail || "Failed to load purchase order";
+    console.error(err);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 // Reset/load every time the modal opens (or is retargeted while open)
 watch(
   () => [props.isOpen, props.mode, props.backlogItem?.id],
   ([open]) => {
-    if (!open || !props.backlogItem) return
-    if (props.mode === 'view') {
-      loadPO()
+    if (!open || !props.backlogItem) return;
+    if (props.mode === "view") {
+      loadPO();
     } else {
-      resetForm()
+      resetForm();
     }
   },
-  { immediate: true }
-)
+  { immediate: true },
+);
 
 const submit = async () => {
-  if (saving.value) return
-  saving.value = true
-  error.value = null
+  if (saving.value) return;
+  saving.value = true;
+  error.value = null;
   try {
     const created = await api.createPurchaseOrder({
       backlog_item_id: props.backlogItem.id,
@@ -244,18 +271,19 @@ const submit = async () => {
       quantity: Number(form.quantity),
       unit_cost: Number(form.unit_cost),
       expected_delivery_date: form.expected_delivery_date,
-      notes: form.notes || null
-    })
-    emit('po-created', created)
+      notes: form.notes || null,
+    });
+    emit("po-created", created);
   } catch (err) {
-    error.value = err.response?.data?.detail || 'Failed to create purchase order'
-    console.error(err)
+    error.value =
+      err.response?.data?.detail || "Failed to create purchase order";
+    console.error(err);
   } finally {
-    saving.value = false
+    saving.value = false;
   }
-}
+};
 
-const close = () => emit('close')
+const close = () => emit("close");
 </script>
 
 <style scoped>
@@ -442,7 +470,7 @@ const close = () => emit('close')
 }
 
 .info-value.mono {
-  font-family: 'Monaco', 'Courier New', monospace;
+  font-family: "Monaco", "Courier New", monospace;
   color: #2563eb;
 }
 

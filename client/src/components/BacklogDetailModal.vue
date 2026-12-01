@@ -27,7 +27,13 @@
                     stroke-width="3"
                     stroke-linecap="round"
                   />
-                  <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="3" />
+                  <circle
+                    cx="24"
+                    cy="24"
+                    r="18"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  />
                 </svg>
               </div>
               <div class="shortage-title-section">
@@ -48,7 +54,9 @@
               </div>
               <div class="summary-card warning">
                 <div class="summary-label">Days Delayed</div>
-                <div class="summary-value">{{ backlogItem.days_delayed }} days</div>
+                <div class="summary-value">
+                  {{ backlogItem.days_delayed }} days
+                </div>
               </div>
             </div>
 
@@ -67,12 +75,16 @@
 
               <div class="info-item">
                 <div class="info-label">Quantity Needed</div>
-                <div class="info-value">{{ backlogItem.quantity_needed }} units</div>
+                <div class="info-value">
+                  {{ backlogItem.quantity_needed }} units
+                </div>
               </div>
 
               <div class="info-item">
                 <div class="info-label">Quantity Available</div>
-                <div class="info-value">{{ backlogItem.quantity_available }} units</div>
+                <div class="info-value">
+                  {{ backlogItem.quantity_available }} units
+                </div>
               </div>
 
               <div class="info-item">
@@ -101,42 +113,44 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useI18n } from '../composables/useI18n'
+import { computed } from "vue";
+import { useI18n } from "../composables/useI18n";
 
-const { translateProductName } = useI18n()
+const { translateProductName } = useI18n();
 
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
+    default: false,
   },
   backlogItem: {
     type: Object,
-    default: null
-  }
-})
+    default: null,
+  },
+});
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(["close"]);
 
 const shortage = computed(() => {
-  if (!props.backlogItem) return 0
-  return props.backlogItem.quantity_needed - props.backlogItem.quantity_available
-})
+  if (!props.backlogItem) return 0;
+  return (
+    props.backlogItem.quantity_needed - props.backlogItem.quantity_available
+  );
+});
 
 const close = () => {
-  emit('close')
-}
+  emit("close");
+};
 
 const formatDate = (dateString) => {
-  if (!dateString) return 'N/A'
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
+  if (!dateString) return "N/A";
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+};
 </script>
 
 <style scoped>
@@ -241,7 +255,7 @@ const formatDate = (dateString) => {
 .item-sku {
   font-size: 0.875rem;
   color: var(--color-text-muted);
-  font-family: 'Monaco', 'Courier New', monospace;
+  font-family: "Monaco", "Courier New", monospace;
 }
 
 .priority-badge {
@@ -343,7 +357,7 @@ const formatDate = (dateString) => {
 
 .info-value.order-id,
 .info-value.sku {
-  font-family: 'Monaco', 'Courier New', monospace;
+  font-family: "Monaco", "Courier New", monospace;
   color: #2563eb;
 }
 

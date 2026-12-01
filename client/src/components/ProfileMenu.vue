@@ -13,7 +13,12 @@
         viewBox="0 0 16 16"
         fill="none"
       >
-        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <path
+          d="M4 6L8 10L12 6"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
       </svg>
     </button>
 
@@ -44,7 +49,7 @@
             stroke-linecap="round"
           />
         </svg>
-        {{ t('profile.profileDetails') }}
+        {{ t("profile.profileDetails") }}
       </button>
 
       <button class="dropdown-item" @mousedown.prevent="showTasks">
@@ -62,8 +67,10 @@
             stroke-linejoin="round"
           />
         </svg>
-        {{ t('profile.myTasks') }}
-        <span v-if="pendingTaskCount > 0" class="task-badge">{{ pendingTaskCount }}</span>
+        {{ t("profile.myTasks") }}
+        <span v-if="pendingTaskCount > 0" class="task-badge">{{
+          pendingTaskCount
+        }}</span>
       </button>
 
       <div class="dropdown-divider"></div>
@@ -84,52 +91,53 @@
             stroke-linejoin="round"
           />
         </svg>
-        {{ t('profile.logout') }}
+        {{ t("profile.logout") }}
       </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useAuth } from '../composables/useAuth'
-import { useI18n } from '../composables/useI18n'
+import { ref, computed } from "vue";
+import { useAuth } from "../composables/useAuth";
+import { useI18n } from "../composables/useI18n";
 
-const { currentUser, logout, getInitials } = useAuth()
-const { t } = useI18n()
+const { currentUser, logout, getInitials } = useAuth();
+const { t } = useI18n();
 
-const isDropdownOpen = ref(false)
-const emit = defineEmits(['show-profile-details', 'show-tasks'])
+const isDropdownOpen = ref(false);
+const emit = defineEmits(["show-profile-details", "show-tasks"]);
 
 const pendingTaskCount = computed(() => {
-  return currentUser.value.tasks.filter((task) => task.status === 'pending').length
-})
+  return currentUser.value.tasks.filter((task) => task.status === "pending")
+    .length;
+});
 
 const toggleDropdown = () => {
-  isDropdownOpen.value = !isDropdownOpen.value
-}
+  isDropdownOpen.value = !isDropdownOpen.value;
+};
 
 const handleBlur = () => {
   // Delay to allow mousedown events on dropdown items to fire first
   setTimeout(() => {
-    isDropdownOpen.value = false
-  }, 200)
-}
+    isDropdownOpen.value = false;
+  }, 200);
+};
 
 const showProfileDetails = () => {
-  isDropdownOpen.value = false
-  emit('show-profile-details')
-}
+  isDropdownOpen.value = false;
+  emit("show-profile-details");
+};
 
 const showTasks = () => {
-  isDropdownOpen.value = false
-  emit('show-tasks')
-}
+  isDropdownOpen.value = false;
+  emit("show-tasks");
+};
 
 const handleLogout = () => {
-  isDropdownOpen.value = false
-  logout()
-}
+  isDropdownOpen.value = false;
+  logout();
+};
 </script>
 
 <style scoped>
