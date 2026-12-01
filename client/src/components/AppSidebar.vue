@@ -1,14 +1,39 @@
 <template>
-  <aside id="app-sidebar" class="sidebar" :class="{ 'is-collapsed': effectiveCollapsed, 'is-open': mobileOpen, 'is-tablet-expanded': isTablet && tabletExpanded }" :aria-label="t('nav.companyName')">
+  <aside
+    id="app-sidebar"
+    class="sidebar"
+    :class="{
+      'is-collapsed': effectiveCollapsed,
+      'is-open': mobileOpen,
+      'is-tablet-expanded': isTablet && tabletExpanded,
+    }"
+    :aria-label="t('nav.companyName')"
+  >
     <div class="sidebar-brand">
       <span class="brand-mark" aria-hidden="true">{{ monogram }}</span>
       <div class="brand-text">
-        <span class="brand-name">{{ t('nav.companyName') }}</span>
-        <span class="brand-subtitle">{{ t('nav.subtitle') }}</span>
+        <span class="brand-name">{{ t("nav.companyName") }}</span>
+        <span class="brand-subtitle">{{ t("nav.subtitle") }}</span>
       </div>
-      <button class="drawer-close" type="button" :aria-label="t('nav.closeMenu')" @click="closeMobile">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 6l12 12"/><path d="M18 6L6 18"/>
+      <button
+        class="drawer-close"
+        type="button"
+        :aria-label="t('nav.closeMenu')"
+        @click="closeMobile"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12" />
+          <path d="M18 6L6 18" />
         </svg>
       </button>
     </div>
@@ -25,9 +50,19 @@
           :aria-current="isActive(item.to) ? 'page' : null"
           :title="effectiveCollapsed ? t(item.labelKey) : null"
         >
-          <svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none"
-               stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-               stroke-linejoin="round" aria-hidden="true" v-html="item.icon"></svg>
+          <svg
+            class="nav-icon"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            v-html="item.icon"
+          ></svg>
           <span class="nav-label">{{ t(item.labelKey) }}</span>
         </router-link>
       </div>
@@ -41,34 +76,66 @@
       :title="effectiveCollapsed ? t('nav.expand') : null"
       @click="toggleCollapsed"
     >
-      <svg class="toggle-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/>
+      <svg
+        class="toggle-icon"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M11 17l-5-5 5-5" />
+        <path d="M18 17l-5-5 5-5" />
       </svg>
-      <span class="nav-label">{{ t('nav.collapse') }}</span>
+      <span class="nav-label">{{ t("nav.collapse") }}</span>
     </button>
   </aside>
 </template>
 
 <script>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { useI18n } from '../composables/useI18n'
-import { useSidebar } from '../composables/useSidebar'
-import { navGroups, isActivePath } from '../navigation'
+import { computed } from "vue";
+import { useRoute } from "vue-router";
+import { useI18n } from "../composables/useI18n";
+import { useSidebar } from "../composables/useSidebar";
+import { navGroups, isActivePath } from "../navigation";
 
 export default {
-  name: 'AppSidebar',
+  name: "AppSidebar",
   setup() {
-    const route = useRoute()
-    const { t } = useI18n()
-    const { effectiveCollapsed, isTablet, tabletExpanded, mobileOpen, toggleCollapsed, closeMobile } = useSidebar()
+    const route = useRoute();
+    const { t } = useI18n();
+    const {
+      effectiveCollapsed,
+      isTablet,
+      tabletExpanded,
+      mobileOpen,
+      toggleCollapsed,
+      closeMobile,
+    } = useSidebar();
 
-    const monogram = computed(() => (t('nav.companyName') || '').trim().charAt(0).toUpperCase())
-    const isActive = (to) => isActivePath(to, route.path)
+    const monogram = computed(() =>
+      (t("nav.companyName") || "").trim().charAt(0).toUpperCase(),
+    );
+    const isActive = (to) => isActivePath(to, route.path);
 
-    return { t, effectiveCollapsed, isTablet, tabletExpanded, mobileOpen, toggleCollapsed, closeMobile, monogram, groups: navGroups, isActive }
-  }
-}
+    return {
+      t,
+      effectiveCollapsed,
+      isTablet,
+      tabletExpanded,
+      mobileOpen,
+      toggleCollapsed,
+      closeMobile,
+      monogram,
+      groups: navGroups,
+      isActive,
+    };
+  },
+};
 </script>
 
 <style scoped>
@@ -175,7 +242,9 @@ export default {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .nav-link + .nav-link {
@@ -201,7 +270,7 @@ export default {
 }
 
 .nav-link.active::before {
-  content: '';
+  content: "";
   position: absolute;
   left: calc(var(--space-3) * -1);
   top: 8px;

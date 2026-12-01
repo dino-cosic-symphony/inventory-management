@@ -35,13 +35,13 @@ The repo's CLAUDE.md says any significant `.vue` work goes to the `vue-expert` s
 
 ## What exists today (read before changing)
 
-| File | What matters |
-|---|---|
-| `client/src/App.vue` | `<header class="top-nav">` with logo (`nav.companyName`, `nav.subtitle`), 7 `router-link`s, `LanguageSwitcher`, `ProfileMenu`. Unscoped `<style>` holds ALL global styles (`.page-header`, `.card`, `.stat-card`, tables, `.badge`, `.loading`, `.error`). Modals and task logic live here too - keep them working. |
-| `client/src/main.js` | Routes: `/`, `/inventory`, `/orders`, `/demand`, `/restocking`, `/spending`, `/reports`. `Backlog.vue` exists but is not routed - leave it out of the nav. |
-| `client/src/components/FilterBar.vue` | `position: sticky; top: 70px` and `max-width: 1600px; padding: 0 2rem` - both coupled to the old header. Must follow the new top bar height and content width. |
-| `client/src/locales/en.js`, `ja.js` | `nav.*` keys. There is **no** `nav.reports` key - "Reports" is hardcoded in App.vue. Every new label needs an entry in both files. |
-| `client/src/composables/useI18n.js` | `const { t } = useI18n()` - use this for all labels. |
+| File                                  | What matters                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `client/src/App.vue`                  | `<header class="top-nav">` with logo (`nav.companyName`, `nav.subtitle`), 7 `router-link`s, `LanguageSwitcher`, `ProfileMenu`. Unscoped `<style>` holds ALL global styles (`.page-header`, `.card`, `.stat-card`, tables, `.badge`, `.loading`, `.error`). Modals and task logic live here too - keep them working. |
+| `client/src/main.js`                  | Routes: `/`, `/inventory`, `/orders`, `/demand`, `/restocking`, `/spending`, `/reports`. `Backlog.vue` exists but is not routed - leave it out of the nav.                                                                                                                                                          |
+| `client/src/components/FilterBar.vue` | `position: sticky; top: 70px` and `max-width: 1600px; padding: 0 2rem` - both coupled to the old header. Must follow the new top bar height and content width.                                                                                                                                                      |
+| `client/src/locales/en.js`, `ja.js`   | `nav.*` keys. There is **no** `nav.reports` key - "Reports" is hardcoded in App.vue. Every new label needs an entry in both files.                                                                                                                                                                                  |
+| `client/src/composables/useI18n.js`   | `const { t } = useI18n()` - use this for all labels.                                                                                                                                                                                                                                                                |
 
 Project rules that still apply: Composition API in the `export default { setup() {} }` style the codebase uses, no emojis in UI, no new npm dependencies, unique `:key`s in `v-for`.
 
@@ -63,10 +63,15 @@ Converting the existing global classes to tokens is part of the job, so the view
 App.vue becomes:
 
 ```html
-<div class="app-shell" :class="{ 'is-collapsed': collapsed, 'is-mobile-open': mobileOpen }">
+<div
+  class="app-shell"
+  :class="{ 'is-collapsed': collapsed, 'is-mobile-open': mobileOpen }"
+>
   <AppSidebar ... />
   <div class="app-main">
-    <header class="app-topbar"> mobile menu button | page title | LanguageSwitcher | ProfileMenu </header>
+    <header class="app-topbar">
+      mobile menu button | page title | LanguageSwitcher | ProfileMenu
+    </header>
     <FilterBar />
     <main class="main-content"><router-view /></main>
   </div>
@@ -88,6 +93,7 @@ App.vue becomes:
   - `nav.groups.insights`: Finance `/spending`, Demand Forecast `/demand`, Reports `/reports`
 
   Each item: `{ to, labelKey, icon }`. Keyed by `to` in `v-for`.
+
 - **Brand block** at top: `nav.companyName` as the title, `nav.subtitle` in small muted text below. In collapsed mode, show a compact monogram (first letter in a rounded square) instead.
 - **Icons**: inline SVG, one per item, from `references/icons.md`. 20px, `stroke="currentColor"`, so they pick up active/hover color for free. No icon library.
 - **Active state**: exact match for `/`, prefix match for the others. Active item gets `--color-primary` text, a light primary background (`#eff6ff`) and a 3px left indicator bar. Set `aria-current="page"` on the active link (router-link does this when using `exact-active-class`/`active-class` correctly; verify).
@@ -114,15 +120,15 @@ Create `client/src/composables/useSidebar.js` with module-level refs (same patte
 
 Add to `nav` in **both** `en.js` and `ja.js`:
 
-| key | en | ja |
-|---|---|---|
-| `reports` | Reports | レポート |
-| `groups.operations` | Operations | オペレーション |
-| `groups.insights` | Insights | インサイト |
-| `collapse` | Collapse sidebar | サイドバーを折りたたむ |
-| `expand` | Expand sidebar | サイドバーを展開 |
-| `openMenu` | Open menu | メニューを開く |
-| `closeMenu` | Close menu | メニューを閉じる |
+| key                 | en               | ja                     |
+| ------------------- | ---------------- | ---------------------- |
+| `reports`           | Reports          | レポート               |
+| `groups.operations` | Operations       | オペレーション         |
+| `groups.insights`   | Insights         | インサイト             |
+| `collapse`          | Collapse sidebar | サイドバーを折りたたむ |
+| `expand`            | Expand sidebar   | サイドバーを展開       |
+| `openMenu`          | Open menu        | メニューを開く         |
+| `closeMenu`         | Close menu       | メニューを閉じる       |
 
 Then replace the hardcoded "Reports" string.
 
@@ -156,6 +162,7 @@ If the environment has no browser or servers, say so in the summary instead of c
 ## Summary for the user
 
 Finish with a short report:
+
 - Files created / modified (one line each, what changed)
 - The nav groups and items as shipped
 - Verification done (build result, which screens and viewports were checked) and anything not verified

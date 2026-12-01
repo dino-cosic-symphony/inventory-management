@@ -1,5 +1,8 @@
 <template>
-  <div class="app-shell" :class="{ 'is-collapsed': railLayout, 'is-mobile-open': mobileOpen }">
+  <div
+    class="app-shell"
+    :class="{ 'is-collapsed': railLayout, 'is-mobile-open': mobileOpen }"
+  >
     <AppSidebar />
     <div class="sidebar-overlay" @click="closeMobile"></div>
     <div class="app-main">
@@ -12,8 +15,20 @@
           :aria-label="t('nav.openMenu')"
           @click="openMobile"
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6h16" />
+            <path d="M4 12h16" />
+            <path d="M4 18h16" />
           </svg>
         </button>
         <h1 class="topbar-title">{{ pageTitle }}</h1>
@@ -48,139 +63,152 @@
 </template>
 
 <script>
-import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { api } from './api'
-import { useAuth } from './composables/useAuth'
-import { useI18n } from './composables/useI18n'
-import FilterBar from './components/FilterBar.vue'
-import ProfileMenu from './components/ProfileMenu.vue'
-import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
-import TasksModal from './components/TasksModal.vue'
-import LanguageSwitcher from './components/LanguageSwitcher.vue'
-import AppSidebar from './components/AppSidebar.vue'
-import { useSidebar } from './composables/useSidebar'
-import { navItems, isActivePath } from './navigation'
+import { ref, onMounted, onBeforeUnmount, computed, watch } from "vue";
+import { useRoute } from "vue-router";
+import { api } from "./api";
+import { useAuth } from "./composables/useAuth";
+import { useI18n } from "./composables/useI18n";
+import FilterBar from "./components/FilterBar.vue";
+import ProfileMenu from "./components/ProfileMenu.vue";
+import ProfileDetailsModal from "./components/ProfileDetailsModal.vue";
+import TasksModal from "./components/TasksModal.vue";
+import LanguageSwitcher from "./components/LanguageSwitcher.vue";
+import AppSidebar from "./components/AppSidebar.vue";
+import { useSidebar } from "./composables/useSidebar";
+import { navItems, isActivePath } from "./navigation";
 
 export default {
-  name: 'App',
+  name: "App",
   components: {
     FilterBar,
     ProfileMenu,
     ProfileDetailsModal,
     TasksModal,
     LanguageSwitcher,
-    AppSidebar
+    AppSidebar,
   },
   setup() {
-    const { currentUser } = useAuth()
-    const { t } = useI18n()
-    const route = useRoute()
-    const { railLayout, mobileOpen, tabletExpanded, openMobile, closeMobile, closeTabletExpanded } = useSidebar()
+    const { currentUser } = useAuth();
+    const { t } = useI18n();
+    const route = useRoute();
+    const {
+      railLayout,
+      mobileOpen,
+      tabletExpanded,
+      openMobile,
+      closeMobile,
+      closeTabletExpanded,
+    } = useSidebar();
 
     // Top bar title comes from the same nav config as the sidebar
     const pageTitle = computed(() => {
-      const item = navItems.find(i => isActivePath(i.to, route.path))
-      return item ? t(item.labelKey) : ''
-    })
+      const item = navItems.find((i) => isActivePath(i.to, route.path));
+      return item ? t(item.labelKey) : "";
+    });
 
     // Drawer closes after navigating
-    watch(() => route.path, () => {
-      closeMobile()
-      closeTabletExpanded()
-    })
+    watch(
+      () => route.path,
+      () => {
+        closeMobile();
+        closeTabletExpanded();
+      },
+    );
 
     const onKeydown = (e) => {
-      if (e.key !== 'Escape') return
-      if (mobileOpen.value) closeMobile()
-      if (tabletExpanded.value) closeTabletExpanded()
-    }
+      if (e.key !== "Escape") return;
+      if (mobileOpen.value) closeMobile();
+      if (tabletExpanded.value) closeTabletExpanded();
+    };
     // Outside click collapses the tablet overlay (clicks inside the sidebar are ignored,
     // including the toggle itself, which handles its own state)
     const onPointerDown = (e) => {
-      if (!tabletExpanded.value) return
-      const sidebarEl = document.getElementById('app-sidebar')
-      if (sidebarEl && !sidebarEl.contains(e.target)) closeTabletExpanded()
-    }
+      if (!tabletExpanded.value) return;
+      const sidebarEl = document.getElementById("app-sidebar");
+      if (sidebarEl && !sidebarEl.contains(e.target)) closeTabletExpanded();
+    };
     onMounted(() => {
-      window.addEventListener('keydown', onKeydown)
-      document.addEventListener('pointerdown', onPointerDown)
-    })
+      window.addEventListener("keydown", onKeydown);
+      document.addEventListener("pointerdown", onPointerDown);
+    });
     onBeforeUnmount(() => {
-      window.removeEventListener('keydown', onKeydown)
-      document.removeEventListener('pointerdown', onPointerDown)
-    })
+      window.removeEventListener("keydown", onKeydown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    });
 
-    const showProfileDetails = ref(false)
-    const showTasks = ref(false)
-    const apiTasks = ref([])
+    const showProfileDetails = ref(false);
+    const showTasks = ref(false);
+    const apiTasks = ref([]);
 
     // Merge mock tasks from currentUser with API tasks
     const tasks = computed(() => {
-      return [...currentUser.value.tasks, ...apiTasks.value]
-    })
+      return [...currentUser.value.tasks, ...apiTasks.value];
+    });
 
     const loadTasks = async () => {
       try {
-        apiTasks.value = await api.getTasks()
+        apiTasks.value = await api.getTasks();
       } catch (err) {
-        console.error('Failed to load tasks:', err)
+        console.error("Failed to load tasks:", err);
       }
-    }
+    };
 
     const addTask = async (taskData) => {
       try {
-        const newTask = await api.createTask(taskData)
+        const newTask = await api.createTask(taskData);
         // Add new task to the beginning of the array
-        apiTasks.value.unshift(newTask)
+        apiTasks.value.unshift(newTask);
       } catch (err) {
-        console.error('Failed to add task:', err)
+        console.error("Failed to add task:", err);
       }
-    }
+    };
 
     const deleteTask = async (taskId) => {
       try {
         // Check if it's a mock task (from currentUser)
-        const isMockTask = currentUser.value.tasks.some(t => t.id === taskId)
+        const isMockTask = currentUser.value.tasks.some((t) => t.id === taskId);
 
         if (isMockTask) {
           // Remove from mock tasks
-          const index = currentUser.value.tasks.findIndex(t => t.id === taskId)
+          const index = currentUser.value.tasks.findIndex(
+            (t) => t.id === taskId,
+          );
           if (index !== -1) {
-            currentUser.value.tasks.splice(index, 1)
+            currentUser.value.tasks.splice(index, 1);
           }
         } else {
           // Remove from API tasks
-          await api.deleteTask(taskId)
-          apiTasks.value = apiTasks.value.filter(t => t.id !== taskId)
+          await api.deleteTask(taskId);
+          apiTasks.value = apiTasks.value.filter((t) => t.id !== taskId);
         }
       } catch (err) {
-        console.error('Failed to delete task:', err)
+        console.error("Failed to delete task:", err);
       }
-    }
+    };
 
     const toggleTask = async (taskId) => {
       try {
         // Check if it's a mock task (from currentUser)
-        const mockTask = currentUser.value.tasks.find(t => t.id === taskId)
+        const mockTask = currentUser.value.tasks.find((t) => t.id === taskId);
 
         if (mockTask) {
           // Toggle mock task status
-          mockTask.status = mockTask.status === 'pending' ? 'completed' : 'pending'
+          mockTask.status =
+            mockTask.status === "pending" ? "completed" : "pending";
         } else {
           // Toggle API task
-          const updatedTask = await api.toggleTask(taskId)
-          const index = apiTasks.value.findIndex(t => t.id === taskId)
+          const updatedTask = await api.toggleTask(taskId);
+          const index = apiTasks.value.findIndex((t) => t.id === taskId);
           if (index !== -1) {
-            apiTasks.value[index] = updatedTask
+            apiTasks.value[index] = updatedTask;
           }
         }
       } catch (err) {
-        console.error('Failed to toggle task:', err)
+        console.error("Failed to toggle task:", err);
       }
-    }
+    };
 
-    onMounted(loadTasks)
+    onMounted(loadTasks);
 
     return {
       t,
@@ -194,24 +222,23 @@ export default {
       tasks,
       addTask,
       deleteTask,
-      toggleTask
-    }
-  }
-}
+      toggleTask,
+    };
+  },
+};
 </script>
-
 
 <style>
 :root {
   /* Spacing: 4px base scale. Use these for every padding, margin and gap. */
-  --space-1: 0.25rem;   /* 4px */
-  --space-2: 0.5rem;    /* 8px */
-  --space-3: 0.75rem;   /* 12px */
-  --space-4: 1rem;      /* 16px */
-  --space-5: 1.25rem;   /* 20px */
-  --space-6: 1.5rem;    /* 24px */
-  --space-8: 2rem;      /* 32px */
-  --space-10: 2.5rem;   /* 40px */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
 
   /* Surfaces and text (existing slate palette) */
   --color-bg: #f8fafc;
@@ -266,7 +293,16 @@ export default {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    sans-serif;
   background: var(--color-bg);
   color: #1e293b;
   -webkit-font-smoothing: antialiased;
@@ -442,7 +478,9 @@ body {
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
 }
 
 .stat-card:hover {
