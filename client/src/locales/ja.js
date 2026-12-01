@@ -16,6 +16,8 @@ export default {
     expand: "サイドバーを展開",
     openMenu: "メニューを開く",
     closeMenu: "メニューを閉じる",
+    switchToDark: "ダークモードに切り替え",
+    switchToLight: "ライトモードに切り替え",
     companyName: "触媒コンポーネンツ",
     subtitle: "在庫管理システム",
   },

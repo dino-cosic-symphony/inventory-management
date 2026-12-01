@@ -6,7 +6,8 @@ const API_BASE_URL = "http://localhost:8001/api";
 const buildFilterParams = (filters) => {
   const params = new URLSearchParams();
   for (const key of ["warehouse", "category", "status", "month"]) {
-    if (filters[key] && filters[key] !== "all") params.append(key, filters[key]);
+    if (filters[key] && filters[key] !== "all")
+      params.append(key, filters[key]);
   }
   return params.toString();
 };

@@ -37,7 +37,11 @@ const formatDate = (d) => {
   if (isNaN(date.getTime())) return d;
   return date.toLocaleDateString(
     currentLocale.value === "ja" ? "ja-JP" : "en-US",
-    { year: "numeric", month: "short", day: "numeric" },
+    {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    },
   );
 };
 
@@ -127,8 +131,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer));
           @input="onBudgetInput"
         />
         <div class="slider-scale">
-          <span>{{ fmt(0) }}</span
-          ><span>{{ fmt(maxBudget) }}</span>
+          <span>{{ fmt(0) }}</span><span>{{ fmt(maxBudget) }}</span>
         </div>
       </div>
 
@@ -233,7 +236,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer));
 <style scoped>
 .budget-readout {
   font-size: 1.25rem;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .budget-slider {
@@ -246,11 +249,11 @@ onBeforeUnmount(() => clearTimeout(debounceTimer));
   display: flex;
   justify-content: space-between;
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .place-order-btn {
-  background: #0f172a;
+  background: var(--color-text);
   color: white;
   border: none;
   border-radius: 6px;
@@ -260,17 +263,17 @@ onBeforeUnmount(() => clearTimeout(debounceTimer));
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--color-text);
 }
 
 .place-order-btn:disabled {
-  background: #cbd5e1;
+  background: var(--color-border-strong);
   cursor: not-allowed;
 }
 
 .order-success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--bg-success);
+  color: var(--fg-success);
   border-radius: 6px;
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
@@ -278,7 +281,7 @@ onBeforeUnmount(() => clearTimeout(debounceTimer));
 
 .order-success a {
   margin-left: 0.75rem;
-  color: #065f46;
+  color: var(--fg-success);
   font-weight: 600;
 }
 </style>

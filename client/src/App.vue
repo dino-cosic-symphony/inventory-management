@@ -33,6 +33,50 @@
         </button>
         <h1 class="topbar-title">{{ pageTitle }}</h1>
         <div class="topbar-actions">
+          <button
+            class="theme-toggle"
+            type="button"
+            :aria-label="
+              theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')
+            "
+            :title="
+              theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')
+            "
+            @click="toggleTheme"
+          >
+            <!-- Shows the mode you will switch TO: sun while dark, moon while light -->
+            <svg
+              v-if="theme === 'dark'"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
+            </svg>
+            <svg
+              v-else
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
           <LanguageSwitcher />
           <ProfileMenu
             @show-profile-details="showProfileDetails = true"
@@ -68,6 +112,7 @@ import { useRoute } from "vue-router";
 import { api } from "./api";
 import { useAuth } from "./composables/useAuth";
 import { useI18n } from "./composables/useI18n";
+import { useTheme } from "./composables/useTheme";
 import FilterBar from "./components/FilterBar.vue";
 import ProfileMenu from "./components/ProfileMenu.vue";
 import ProfileDetailsModal from "./components/ProfileDetailsModal.vue";
@@ -90,6 +135,7 @@ export default {
   setup() {
     const { currentUser } = useAuth();
     const { t } = useI18n();
+    const { theme, toggleTheme } = useTheme();
     const route = useRoute();
     const {
       railLayout,
@@ -212,6 +258,8 @@ export default {
 
     return {
       t,
+      theme,
+      toggleTheme,
       railLayout,
       mobileOpen,
       openMobile,
@@ -284,6 +332,79 @@ export default {
   --font-size-md: 0.9375rem;
   --font-size-lg: 1.125rem;
   --font-size-xl: 1.5rem;
+
+  /* Status tints used by badges/alerts: soft background, strong foreground, border.
+     Hard-coded Tailwind-100/800 shades were replaced with these so dark mode can remap them. */
+  --bg-success: #d1fae5;
+  --bg-success-faint: #f0fdf4;
+  --fg-success: #065f46;
+  --border-success: #a7f3d0;
+  --bg-warning: #fed7aa;
+  --bg-warning-faint: #fffbeb;
+  --fg-warning: #92400e;
+  --border-warning: #fcd34d;
+  --bg-danger: #fecaca;
+  --bg-danger-faint: #fef2f2;
+  --fg-danger: #991b1b;
+  --bg-info: #dbeafe;
+  --fg-info: #1e40af;
+  --border-info: #bfdbfe;
+  --bg-indigo: #e0e7ff;
+  --fg-indigo: #3730a3;
+  --bg-violet-faint: #f5f3ff;
+  --border-violet: #c4b5fd;
+  --color-text-label: #475569; /* table headers / secondary labels */
+
+  color-scheme: light;
+}
+/* Dark palette: only overrides tokens, so components need no per-theme CSS.
+   color-scheme makes native controls (inputs, selects, scrollbars) render dark too. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-hover: #273449;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-text: #f1f5f9;
+  --color-text-body: #cbd5e1;
+  --color-text-label: #94a3b8;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #64748b;
+
+  /* Brighter blue keeps contrast on dark surfaces; soft tint becomes a translucent blue */
+  --color-primary: #3b82f6;
+  --color-primary-soft: rgba(59, 130, 246, 0.15);
+  --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.4);
+  --color-success: #34d399;
+  --color-warning: #fb923c;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+
+  /* Status tints: translucent backgrounds over the dark surface with light foregrounds,
+     so pairs stay legible regardless of what they sit on */
+  --bg-success: rgba(16, 185, 129, 0.2);
+  --bg-success-faint: rgba(16, 185, 129, 0.1);
+  --fg-success: #6ee7b7;
+  --border-success: rgba(16, 185, 129, 0.4);
+  --bg-warning: rgba(245, 158, 11, 0.2);
+  --bg-warning-faint: rgba(245, 158, 11, 0.1);
+  --fg-warning: #fdba74;
+  --border-warning: rgba(245, 158, 11, 0.4);
+  --bg-danger: rgba(239, 68, 68, 0.2);
+  --bg-danger-faint: rgba(239, 68, 68, 0.1);
+  --fg-danger: #fca5a5;
+  --bg-info: rgba(59, 130, 246, 0.2);
+  --fg-info: #93c5fd;
+  --border-info: rgba(59, 130, 246, 0.4);
+  --bg-indigo: rgba(99, 102, 241, 0.2);
+  --fg-indigo: #a5b4fc;
+  --bg-violet-faint: rgba(139, 92, 246, 0.1);
+  --border-violet: rgba(139, 92, 246, 0.4);
 }
 
 * {
@@ -304,7 +425,7 @@ body {
     Cantarell,
     sans-serif;
   background: var(--color-bg);
-  color: #1e293b;
+  color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -379,6 +500,27 @@ body {
 .menu-button:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.theme-toggle:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
 .sidebar-overlay {
@@ -564,7 +706,7 @@ th {
   text-align: left;
   padding: var(--space-3) var(--space-4);
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-label);
   font-size: var(--font-size-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -602,66 +744,66 @@ button:focus-visible {
 }
 
 .badge.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--bg-success);
+  color: var(--fg-success);
 }
 
 .badge.warning {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--bg-warning);
+  color: var(--fg-warning);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--bg-danger);
+  color: var(--fg-danger);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--bg-info);
+  color: var(--fg-info);
 }
 
 .badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--bg-success);
+  color: var(--fg-success);
 }
 
 .badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--bg-danger);
+  color: var(--fg-danger);
 }
 
 .badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--bg-indigo);
+  color: var(--fg-indigo);
 }
 
 .badge.high {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--bg-danger);
+  color: var(--fg-danger);
 }
 
 .badge.medium {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--bg-warning);
+  color: var(--fg-warning);
 }
 
 .badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--bg-info);
+  color: var(--fg-info);
 }
 
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.938rem;
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--bg-danger-faint);
+  border: 1px solid var(--bg-danger);
+  color: var(--fg-danger);
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;
