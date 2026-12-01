@@ -39,5 +39,9 @@ purchase_orders = load_json_file('purchase_orders.json')
 # main.py imports this list by name, so always mutate it in place (append / slice assignment), never rebind it.
 restock_orders = []
 
+# Tasks created from the profile menu's Tasks modal. In memory only, same rule as above:
+# mutate in place, never rebind, because main.py holds a reference to this list.
+tasks = []
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
